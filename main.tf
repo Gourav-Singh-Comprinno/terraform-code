@@ -49,6 +49,14 @@ resource "aws_security_group" "web" {
     cidr_blocks = ["10.0.0.0/8"]
   }
 
+  ingress {
+    description = "drift-test"
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/8"]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -57,7 +65,8 @@ resource "aws_security_group" "web" {
   }
 
   tags = {
-    Name = "drift-test-web"
+    Name  = "drift-test-web"
+    Owner = "digvijay"
   }
 }
 
@@ -74,7 +83,7 @@ resource "aws_s3_bucket_versioning" "assets" {
   bucket = aws_s3_bucket.assets.id
 
   versioning_configuration {
-    status = "Enabled"
+    status = "Suspended"
   }
 }
 
@@ -89,7 +98,8 @@ resource "aws_s3_bucket_public_access_block" "assets" {
 
 # IAM role with a managed policy attachment: drift target for policy changes.
 resource "aws_iam_role" "app" {
-  name = "drift-test-app"
+  name        = "drift-test-app"
+  description = "changed in console for drift test"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
